@@ -31,7 +31,8 @@ namespace ANGELIC_LAUNCHER
         }
 
         private async void MainWindow_Load(object sender, RoutedEventArgs e)
-        { 
+        {
+            VersionsCombobox.SelectedIndex = 0;
             var versions = await LauncherManager.GetVersions();
 
                 foreach (var version in versions)
@@ -56,8 +57,10 @@ namespace ANGELIC_LAUNCHER
         }
         
         private async void StartButton_Click(object sender, RoutedEventArgs e)
-        { var version = VersionsCombobox.SelectedItem?.ToString();
-            if (version == null) { System.Windows.MessageBox.Show("Please, select version before start"); };
+        {
+            StartButton.IsEnabled = false;
+            var version = VersionsCombobox.SelectedItem?.ToString();
+            if (version == null) { System.Windows.MessageBox.Show("Please, select version before start"); return; };
 
             var progress = new Progress<Double>(p =>
             {
@@ -66,12 +69,35 @@ namespace ANGELIC_LAUNCHER
             }
                 );
 
-            await LauncherManager.StartGame(
-                NicknameTextBox.Text,
-                version,
-                DefaultServerTextBox.Text,
-                progress
-                );
+            if (NicknameTextBox.Text == "")
+            {
+                NicknameTextBox.Text = "Angelic_User";
+            }
+
+            var Settings = new LauncherSettings
+            {
+                Nickname = NicknameTextBox.Text,
+                DefaultServer = DefaultServerTextBox.Text,
+                LatestVersion = version
+            };
+
+            SettingsManager.SaveSettings(Settings);
+
+            try
+            {
+                await LauncherManager.StartGame(
+                    NicknameTextBox.Text,
+                    version,
+                    DefaultServerTextBox.Text,
+                    progress
+                    );
+            }
+            catch ( Exception ex ) 
+            {
+                System.Windows.MessageBox.Show( ex.ToString() );
+            }
+
+            StartButton.IsEnabled = true;
         }
 
         private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
