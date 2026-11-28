@@ -31,26 +31,14 @@ namespace ANGELIC_LAUNCHER
         }
 
         private async void MainWindow_Load(object sender, RoutedEventArgs e)
-        {
-            var path = new MinecraftPath();
-            var launcher = new MinecraftLauncher(path);
-            try
-            {
-                var versions = await launcher.GetAllVersionsAsync();
+        { 
+            var versions = await LauncherManager.GetVersions();
 
                 foreach (var version in versions)
                 {
-                    if (version.Type == "release")
-                    {
-                        VersionsCombobox.Items.Add(version.Name);
-                    }
+                 VersionsCombobox.Items.Add(version);
                 }
-            }
-            catch (Exception ex) 
-            {
-                System.Windows.MessageBox.Show($"Error: {ex} please try again.");
-            }
-        
+            
             var settings = SettingsManager.LoadSettings();
             
             if (settings.Nickname != null)
@@ -68,61 +56,22 @@ namespace ANGELIC_LAUNCHER
         }
         
         private async void StartButton_Click(object sender, RoutedEventArgs e)
-        {
-            try
+        { var version = VersionsCombobox.SelectedItem?.ToString();
+            if (version == null) { System.Windows.MessageBox.Show("Please, select version before start"); };
+
+            var progress = new Progress<Double>(p =>
             {
-                var default_server = DefaultServerTextBox.Text;
-                StartButton.IsEnabled = false;
-                var Settings = new LauncherSettings 
-                {
-                    Nickname = NicknameTextBox.Text,
-                    LatestVersion = VersionsCombobox.SelectedItem.ToString() ?? "",
-                    DefaultServer = DefaultServerTextBox.Text,
-                };
-                SettingsManager.SaveSettings(Settings);
-                var path = new MinecraftPath();
-                var launcher = new MinecraftLauncher(path);
-
-                var selected_version = VersionsCombobox.SelectedItem.ToString();
-                if (NicknameTextBox.Text == "")
-                {
-                    NicknameTextBox.Text = "Angelic_User";
-                }
-                var Nickname = NicknameTextBox.Text;
-
-                var loadOption = new MLaunchOption
-                {
-                    Session = MSession.CreateOfflineSession(Nickname),
-                    MaximumRamMb = 4096,
-                    FullScreen = true,
-                    ServerIp = string.IsNullOrWhiteSpace(default_server) ? null : default_server,
-                };
-
-                launcher.ByteProgressChanged += (s, args) =>
-                {
-
-                    double percent = args.ToRatio() * 100;
-
-                    Dispatcher.Invoke(() =>
-                    {
-                        DownloadProgressBar.Value = percent;
-                        PercentLabel.Content = $"{percent.ToString("0.00")}%";
-                    });
-
-                };
-
-                await launcher.InstallAsync(selected_version);
-
-                var process = await launcher.BuildProcessAsync(selected_version, loadOption);
-                process.Start();
-                WindowState = WindowState.Minimized;
-                StartButton.IsEnabled = true;
+                DownloadProgressBar.Value = p;
+                PercentLabel.Content = $"{p:0.00}";
             }
-            catch (Exception ex) 
-            {
-                System.Windows.MessageBox.Show($"Error: {ex} please try again.");
-                StartButton.IsEnabled = true;
-            }
+                );
+
+            await LauncherManager.StartGame(
+                NicknameTextBox.Text,
+                version,
+                DefaultServerTextBox.Text,
+                progress
+                );
         }
 
         private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

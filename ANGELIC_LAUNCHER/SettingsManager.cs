@@ -11,7 +11,7 @@ namespace ANGELIC_LAUNCHER
     {
 
         static readonly string _settingsPath = "settings.json";
-        public static (string Nickname, string Version, string Server) LoadSettings()
+        public static (string Nickname, string LatestVersion, string DefaultServer) LoadSettings()
         {
             if (!File.Exists(_settingsPath)) return (null, null, null);
             else

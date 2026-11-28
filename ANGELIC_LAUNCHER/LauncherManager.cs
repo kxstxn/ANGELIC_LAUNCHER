@@ -8,8 +8,10 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Text;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Threading;
 
 namespace ANGELIC_LAUNCHER
 {
@@ -27,12 +29,32 @@ namespace ANGELIC_LAUNCHER
                       .Select(v => v.Name)
                       .ToList();
 
+        }
 
+        public static async Task StartGame(string nickname, string version, string server, IProgress<double>? progress = null)
+   
+        {
+            var path = new MinecraftPath();
+            var launcher = new MinecraftLauncher(path);
 
+            var loadOption = new MLaunchOption
+            {
+                Session = MSession.CreateOfflineSession(nickname),
+                MaximumRamMb = 4096,
+                FullScreen = true,
+                ServerIp = string.IsNullOrWhiteSpace(server) ? null : server,
+            };
+            if (progress != null) {
+                launcher.ByteProgressChanged += (s, args) =>
+                {
+                    progress.Report(args.ToRatio() * 100);
+                };
+            };
 
+            await launcher.InstallAsync(version);
 
-
-
+            var process = await launcher.BuildProcessAsync(version, loadOption);
+            process.Start();
         }
     }
 }
