@@ -17,13 +17,17 @@ using Microsoft.Windows.Themes;
 using System.IO;
 using System.Net.Security;
 using Wpf.Ui.Controls;
+using Microsoft.Win32;
 
 
 namespace ANGELIC_LAUNCHER
 {
+    public class Manager: SettingsManager
+    {
+
+    }; 
     public partial class MainWindow : Window
     {
-        private readonly string _settingsPath = "settings.json";
         public MainWindow()
         {
             InitializeComponent();
@@ -38,8 +42,6 @@ namespace ANGELIC_LAUNCHER
             {
                 var versions = await launcher.GetAllVersionsAsync();
 
-
-
                 foreach (var version in versions)
                 {
                     if (version.Type == "release")
@@ -50,19 +52,38 @@ namespace ANGELIC_LAUNCHER
             }
             catch (Exception ex) 
             {
-                string json = File.ReadAllText(_settingsPath);
-                var settings = JsonSerializer.Deserialize<LauncherSettings>(json);
-                VersionsCombobox.Items.Add(settings.LatestVersion);
+                System.Windows.MessageBox.Show($"Error: {ex} please try again.");
             }
-        LoadSettings();
+        
+            var settings = Manager.LoadSettings();
+            
+            if (settings.Nickname != null)
+            {
+                NicknameTextBox.Text = settings.Nickname;
+            }
+            if (!string.IsNullOrEmpty(settings.Version))
+            {
+                VersionsCombobox.SelectedItem = settings.Version;
+            }
+            if (!string.IsNullOrEmpty(settings.Server))
+            {
+                DefaultServerTextBox.Text = settings.Server;
+            }
         }
+        
         private async void StartButton_Click(object sender, RoutedEventArgs e)
         {
             try
             {
                 var default_server = DefaultServerTextBox.Text;
                 StartButton.IsEnabled = false;
-                SaveSettings();
+                var Settings = new LauncherSettings 
+                {
+                    Nickname = NicknameTextBox.Text,
+                    LatestVersion = VersionsCombobox.SelectedItem.ToString() ?? "",
+                    DefaultServer = DefaultServerTextBox.Text,
+                };
+                Manager.SaveSettings(Settings);
                 var path = new MinecraftPath();
                 var launcher = new MinecraftLauncher(path);
 
@@ -106,39 +127,6 @@ namespace ANGELIC_LAUNCHER
                 System.Windows.MessageBox.Show($"Error: {ex} please try again.");
                 StartButton.IsEnabled = true;
             }
-        }
-
-        private void LoadSettings()
-        {
-            if (!File.Exists(_settingsPath)) return;
-
-            string json = File.ReadAllText(_settingsPath);
-            var settings = JsonSerializer.Deserialize<LauncherSettings>(json);
-
-            if (settings != null)
-            {
-                NicknameTextBox.Text = settings.Nickname;
-            }
-            if (!string.IsNullOrEmpty(settings.LatestVersion))
-            {
-                VersionsCombobox.SelectedItem = settings.LatestVersion;
-            }
-            if (!string.IsNullOrEmpty(settings.DefaultServer))
-            {
-                DefaultServerTextBox.Text = settings.DefaultServer;
-            } 
-        }
-        private void SaveSettings()
-        {
-            var Settings = new LauncherSettings
-            {
-                Nickname = NicknameTextBox.Text,
-                LatestVersion = VersionsCombobox.SelectedItem.ToString() ?? "",
-                DefaultServer = DefaultServerTextBox.Text,
-            };
-
-            string json = JsonSerializer.Serialize(Settings, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(_settingsPath, json);
         }
 
         private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
