@@ -57,13 +57,13 @@ namespace ANGELIC_LAUNCHER
             {
                 NicknameTextBox.Text = settings.Nickname;
             }
-            if (!string.IsNullOrEmpty(settings.Version))
+            if (!string.IsNullOrEmpty(settings.LatestVersion))
             {
-                VersionsCombobox.SelectedItem = settings.Version;
+                VersionsCombobox.SelectedItem = settings.LatestVersion;
             }
-            if (!string.IsNullOrEmpty(settings.Server))
+            if (!string.IsNullOrEmpty(settings.DefaultServer))
             {
-                DefaultServerTextBox.Text = settings.Server;
+                DefaultServerTextBox.Text = settings.DefaultServer;
             }
         }
         
