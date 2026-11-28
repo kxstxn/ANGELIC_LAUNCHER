@@ -16,6 +16,8 @@ using System.Text.Json;
 using Microsoft.Windows.Themes;
 using System.IO;
 using System.Net.Security;
+using Wpf.Ui.Controls;
+
 
 namespace ANGELIC_LAUNCHER
 {
@@ -32,57 +34,78 @@ namespace ANGELIC_LAUNCHER
         {
             var path = new MinecraftPath();
             var launcher = new MinecraftLauncher(path);
-            var versions = await launcher.GetAllVersionsAsync();
-
-            foreach (var version in versions)
+            try
             {
-                if (version.Type == "release")
+                var versions = await launcher.GetAllVersionsAsync();
+
+
+
+                foreach (var version in versions)
                 {
-                    VersionsCombobox.Items.Add(version.Name);
+                    if (version.Type == "release")
+                    {
+                        VersionsCombobox.Items.Add(version.Name);
+                    }
                 }
             }
-            LoadSettings();
+            catch (Exception ex) 
+            {
+                string json = File.ReadAllText(_settingsPath);
+                var settings = JsonSerializer.Deserialize<LauncherSettings>(json);
+                VersionsCombobox.Items.Add(settings.LatestVersion);
+            }
+        LoadSettings();
         }
         private async void StartButton_Click(object sender, RoutedEventArgs e)
         {
-            var default_server = DefaultServerTextBox.Text;
-            StartButton.IsEnabled = false;
-            SaveSettings();
-            var path = new MinecraftPath();
-            var launcher = new MinecraftLauncher(path);
-
-            var selected_version = VersionsCombobox.SelectedItem.ToString();
-            if (NicknameTextBox.Text == "")
+            try
             {
-                NicknameTextBox.Text = "Angelic_User";
-            }
-            var Nickname = NicknameTextBox.Text;
+                var default_server = DefaultServerTextBox.Text;
+                StartButton.IsEnabled = false;
+                SaveSettings();
+                var path = new MinecraftPath();
+                var launcher = new MinecraftLauncher(path);
 
-            var loadOption = new MLaunchOption
-            {
-                Session = MSession.CreateOfflineSession(Nickname),
-                MaximumRamMb = 4096,
-                FullScreen = true,
-                ServerIp = string.IsNullOrWhiteSpace(default_server) ? null:default_server,
-            };
-
-            launcher.ByteProgressChanged += (s, args) => {
-
-                double percent = args.ToRatio() * 100;
-
-                Dispatcher.Invoke(() =>
+                var selected_version = VersionsCombobox.SelectedItem.ToString();
+                if (NicknameTextBox.Text == "")
                 {
-                    DownloadProgressBar.Value = percent;
-                    PercentLabel.Content = $"{percent.ToString("0.00")}%";
+                    NicknameTextBox.Text = "Angelic_User";
+                }
+                var Nickname = NicknameTextBox.Text;
+
+                var loadOption = new MLaunchOption
+                {
+                    Session = MSession.CreateOfflineSession(Nickname),
+                    MaximumRamMb = 4096,
+                    FullScreen = true,
+                    ServerIp = string.IsNullOrWhiteSpace(default_server) ? null : default_server,
+                };
+
+                launcher.ByteProgressChanged += (s, args) =>
+                {
+
+                    double percent = args.ToRatio() * 100;
+
+                    Dispatcher.Invoke(() =>
+                    {
+                        DownloadProgressBar.Value = percent;
+                        PercentLabel.Content = $"{percent.ToString("0.00")}%";
                     });
-            
-            };
 
-            await launcher.InstallAsync(selected_version);
+                };
 
-            var process = await launcher.BuildProcessAsync(selected_version, loadOption);
-            process.Start();
-            StartButton.IsEnabled = true;
+                await launcher.InstallAsync(selected_version);
+
+                var process = await launcher.BuildProcessAsync(selected_version, loadOption);
+                process.Start();
+                WindowState = WindowState.Minimized;
+                StartButton.IsEnabled = true;
+            }
+            catch (Exception ex) 
+            {
+                System.Windows.MessageBox.Show($"Error: {ex} please try again.");
+                StartButton.IsEnabled = true;
+            }
         }
 
         private void LoadSettings()
@@ -126,6 +149,11 @@ namespace ANGELIC_LAUNCHER
         private void CloseButton_Click(object sender, RoutedEventArgs e)
         {
             Close();
+        }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState.Minimized;
         }
     }
 }
