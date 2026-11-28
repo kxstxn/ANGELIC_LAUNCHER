@@ -32,14 +32,16 @@ namespace ANGELIC_LAUNCHER
 
         private async void MainWindow_Load(object sender, RoutedEventArgs e)
         {
-            VersionsCombobox.SelectedIndex = 0;
+            
             var versions = await LauncherManager.GetVersions();
 
                 foreach (var version in versions)
                 {
                  VersionsCombobox.Items.Add(version);
                 }
-            
+            if (VersionsCombobox.Items.Count > 0)
+                VersionsCombobox.SelectedIndex = 0;
+
             var settings = SettingsManager.LoadSettings();
             
             if (settings.Nickname != null)
@@ -60,7 +62,7 @@ namespace ANGELIC_LAUNCHER
         {
             StartButton.IsEnabled = false;
             var version = VersionsCombobox.SelectedItem?.ToString();
-            if (version == null) { System.Windows.MessageBox.Show("Please, select version before start"); return; };
+            if (version == null) { System.Windows.MessageBox.Show("Please, select version before start"); StartButton.IsEnabled = true; return; };
 
             var progress = new Progress<Double>(p =>
             {
