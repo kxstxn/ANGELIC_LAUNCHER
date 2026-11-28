@@ -22,10 +22,6 @@ using Microsoft.Win32;
 
 namespace ANGELIC_LAUNCHER
 {
-    public class Manager: SettingsManager
-    {
-
-    }; 
     public partial class MainWindow : Window
     {
         public MainWindow()
@@ -55,7 +51,7 @@ namespace ANGELIC_LAUNCHER
                 System.Windows.MessageBox.Show($"Error: {ex} please try again.");
             }
         
-            var settings = Manager.LoadSettings();
+            var settings = SettingsManager.LoadSettings();
             
             if (settings.Nickname != null)
             {
@@ -83,7 +79,7 @@ namespace ANGELIC_LAUNCHER
                     LatestVersion = VersionsCombobox.SelectedItem.ToString() ?? "",
                     DefaultServer = DefaultServerTextBox.Text,
                 };
-                Manager.SaveSettings(Settings);
+                SettingsManager.SaveSettings(Settings);
                 var path = new MinecraftPath();
                 var launcher = new MinecraftLauncher(path);
 
