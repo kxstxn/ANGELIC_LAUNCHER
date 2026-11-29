@@ -11,15 +11,15 @@ namespace ANGELIC_LAUNCHER
     {
 
         static readonly string _settingsPath = "settings.json";
-        public static (string Nickname, string LatestVersion, string DefaultServer) LoadSettings()
+        public static (string Nickname, string LatestVersion, string DefaultServer, int RAM) LoadSettings()
         {
-            if (!File.Exists(_settingsPath)) return (null, null, null);
+            if (!File.Exists(_settingsPath)) return (null, null, null, 0);
             else
             {
                 string json = File.ReadAllText(_settingsPath);
                 var settings = JsonSerializer.Deserialize<LauncherSettings>(json);
 
-                return  (settings.Nickname, settings.LatestVersion, settings.DefaultServer);
+                return  (settings.Nickname, settings.LatestVersion, settings.DefaultServer, settings.RAM);
             }
         }
 

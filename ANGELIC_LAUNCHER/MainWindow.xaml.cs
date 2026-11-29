@@ -18,6 +18,7 @@ using System.IO;
 using System.Net.Security;
 using Wpf.Ui.Controls;
 using Microsoft.Win32;
+using System.Diagnostics.Eventing.Reader;
 
 
 namespace ANGELIC_LAUNCHER
@@ -56,12 +57,28 @@ namespace ANGELIC_LAUNCHER
             {
                 DefaultServerTextBox.Text = settings.DefaultServer;
             }
+
+            if (settings.RAM != null)
+            {
+                RAMTextBox.Text = settings.RAM.ToString();
+            }
         }
         
         private async void StartButton_Click(object sender, RoutedEventArgs e)
         {
             StartButton.IsEnabled = false;
             var version = VersionsCombobox.SelectedItem?.ToString();
+            int RAM = 4096;
+            if (RAMTextBox.Text != null)
+            {
+                try
+                {
+                    RAM = (int)Convert.ToInt64(RAMTextBox.Text);
+                }
+                catch (Exception ex) {
+                    System.Windows.MessageBox.Show($"{ex}"); StartButton.IsEnabled = true; return;
+                }
+            }
             if (version == null) { System.Windows.MessageBox.Show("Please, select version before start"); StartButton.IsEnabled = true; return; };
 
             var progress = new Progress<Double>(p =>
@@ -80,7 +97,8 @@ namespace ANGELIC_LAUNCHER
             {
                 Nickname = NicknameTextBox.Text,
                 DefaultServer = DefaultServerTextBox.Text,
-                LatestVersion = version
+                LatestVersion = version,
+                RAM = RAM
             };
 
             SettingsManager.SaveSettings(Settings);
@@ -91,6 +109,7 @@ namespace ANGELIC_LAUNCHER
                     NicknameTextBox.Text,
                     version,
                     DefaultServerTextBox.Text,
+                    RAM,
                     progress
                     );
             }

@@ -31,7 +31,7 @@ namespace ANGELIC_LAUNCHER
 
         }
 
-        public static async Task StartGame(string nickname, string version, string server, IProgress<double>? progress = null)
+        public static async Task StartGame(string nickname, string version, string server, int RAM, IProgress<double>? progress = null)
    
         {
             var path = new MinecraftPath();
@@ -40,7 +40,7 @@ namespace ANGELIC_LAUNCHER
             var loadOption = new MLaunchOption
             {
                 Session = MSession.CreateOfflineSession(nickname),
-                MaximumRamMb = 4096,
+                MaximumRamMb = RAM,
                 FullScreen = true,
                 ServerIp = string.IsNullOrWhiteSpace(server) ? null : server,
             };
