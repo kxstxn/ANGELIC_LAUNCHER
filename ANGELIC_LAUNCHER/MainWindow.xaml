@@ -27,7 +27,7 @@
                 </Label>
             </Grid>
         </Border>
-        <Border BorderThickness="1" Margin="26,93,427,219" CornerRadius="20" Background="White" >
+        <Border BorderThickness="1" Margin="26,93,445,219" CornerRadius="20" Background="White" >
             <Grid>
                 <ui:TextBox x:Name="NicknameTextBox" HorizontalAlignment="Left" Margin="10,22,0,0" TextWrapping="Wrap" PlaceholderText="Enter nickname" VerticalAlignment="Top" Width="166" Height="32" Background="AliceBlue" FontSize="9" Foreground="Black"/>
                 <Label Content="Nickname" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top" Width="52" Foreground="Black" FontSize="8" Height="13" FontFamily="Tahoma"/>
@@ -35,13 +35,12 @@
                 <Label Content="Version" HorizontalAlignment="Left" Margin="10,61,0,0" VerticalAlignment="Top" FontSize="8px" Foreground="Black" FontFamily="Tahoma"/>
             </Grid>
         </Border>
-        <Border CornerRadius="20"  BorderThickness="1" Margin="26,224,427,85" Background="White" >
+        <Border CornerRadius="20"  BorderThickness="1" Margin="26,224,445,85" Background="White" >
             <Grid>
                 <ui:TextBox x:Name="DefaultServerTextBox" HorizontalAlignment="Left" Margin="11,24,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="166" Height="32" RenderTransformOrigin="0.533,0.468" Background="AliceBlue" PlaceholderText="Enter IP" FontSize="9px"/>
                 <Label Content="Default Server" HorizontalAlignment="Left" Margin="11,10,0,0" VerticalAlignment="Top" Foreground="Black" FontFamily="Tahoma" FontSize="8px"/>
-                <ui:TextBox x:Name="RAMTextBox" TextWrapping="Wrap" Margin="11,81,121,14" Background="AliceBlue"/>
+                <ui:TextBox x:Name="RAMTextBox" TextWrapping="Wrap" Margin="11,81,101,14" Background="AliceBlue" FontSize="10px"/>
                 <Label Content="RAM" Foreground="Black" FontFamily="Tahoma" FontSize="10" Margin="11,66,148,44"/>
-                <CheckBox x:Name="FullscreenCheckBox" Content="Fullscreen" Margin="99,81,0,0" VerticalAlignment="Top" FontFamily="Tahoma" FontSize="10"/>
             </Grid>
         </Border>
         <Label Content="Angelic Launcher v0.1" HorizontalAlignment="Left" Margin="26,10,0,0" VerticalAlignment="Top" FontFamily="Tahoma"/>

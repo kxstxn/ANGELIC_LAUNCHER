@@ -2,16 +2,6 @@
 using CmlLib.Core;
 using CmlLib.Core.Auth;
 using CmlLib.Core.ProcessBuilder;
-using CmlLib.Core.Version;
-using CmlLib.Core.VersionMetadata;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Text;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Documents;
-using System.Windows.Threading;
 
 namespace ANGELIC_LAUNCHER
 {
@@ -41,7 +31,6 @@ namespace ANGELIC_LAUNCHER
             {
                 Session = MSession.CreateOfflineSession(nickname),
                 MaximumRamMb = RAM,
-                FullScreen = true,
                 ServerIp = string.IsNullOrWhiteSpace(server) ? null : server,
             };
             if (progress != null) {

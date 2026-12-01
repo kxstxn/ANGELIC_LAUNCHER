@@ -1,24 +1,5 @@
-﻿using System.Text;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
+﻿using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using CmlLib;
-using CmlLib.Core;
-using CmlLib.Core.Auth;
-using CmlLib.Core.ProcessBuilder;
-using System.Text.Json;
-using Microsoft.Windows.Themes;
-using System.IO;
-using System.Net.Security;
-using Wpf.Ui.Controls;
-using Microsoft.Win32;
-using System.Diagnostics.Eventing.Reader;
 
 
 namespace ANGELIC_LAUNCHER
@@ -58,10 +39,9 @@ namespace ANGELIC_LAUNCHER
                 DefaultServerTextBox.Text = settings.DefaultServer;
             }
 
-            if (settings.RAM != null)
-            {
-                RAMTextBox.Text = settings.RAM.ToString();
-            }
+          
+            RAMTextBox.Text = settings.RAM.ToString();
+            
         }
         
         private async void StartButton_Click(object sender, RoutedEventArgs e)
